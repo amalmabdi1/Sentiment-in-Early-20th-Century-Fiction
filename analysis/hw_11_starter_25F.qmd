@@ -1,0 +1,448 @@
+---
+title: "DATA-413/613 Homework: Tidy Text 1"
+author: "Your Name"
+number-sections: true
+code-line-numbers: true
+code-overflow: wrap
+cache: true
+format:
+  html:
+    theme:
+      light: [cerulean]
+      dark: [solar]
+embed-resources: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  fig.align = "center",
+  fig.height = 6,
+  fig.width = 7.5
+)
+```
+
+# Instructions {.unnumbered}
+
+1.  Clone the assignment repo to your homework directory as a new repo.
+2.  Rename the starter file under the analysis directory and replace ”starter” with your name and use this file for your solutions.
+3.  Edit the "author" field in the YAML header to use your full name.
+4.  Review the provided assignment HTML file for detailed instructions, the rubric, and any images to be replicated.
+5.  Be sure to re-render to HTML prior to staging, committing, and pushing your final submission.
+6.  Check your output to ensure all images are present and there is no excessive data being shown.
+7.  Once satisfied the assignment is complete, stage, commit, and push to GitHub.
+
+**Submission Instructions when Assignment is complete and pushed to GitHub**
+
+1.  Click "Start Assignment."
+2.  Enter the phrase: "Assignment is completed, rendered, pushed to GitHub and ready for evaluation."
+3.  Click "Submit Assignment.
+
+Use Pull requests and or email to ask me any questions. If you email, please ensure your most recent code is pushed to GitHub.
+
+
+# Sentiment Analysis of Two Books
+
+1.  Use the steps below to download from Project Gutenberg the following two *complete works* from the early 20^th^ century:
+
+-   Upton Sinclair: "*The Jungle*" (1906)
+-   W.E.B. Du Bois: "*The Quest of the Silver Fleece*" (1911).
+
+```{r}
+
+```
+
+1.a. Find and show the author IDs. It is okay to show others with similar names.
+
+```{r}
+
+```
+
+1.b. Find and show each author's works to find the `gutenberg_id`.
+
+```{r}
+
+```
+
+1.c. Use the `gutenberg_ids` to download the books into separate tibbles. Include the argument `meta_fields = c("title", "author")`.
+
+```{r}
+#| label = "get_two_books",
+#| cache = TRUE
+
+```
+
+1.d. Create a tibble called `book_metadata` with four columns:
+
+-   `book`: a one-word name for the book
+-   `decade`: a character value for the decade of the year the book was published where the base years end in 0, e.g., if published in 1911, the decade is "1910".
+-   `title`: from the download
+-   `author`: from the download
+
+```{r}
+
+
+```
+
+2.  Write a single function, `tidydoc()`, to take an argument of a downloaded book tibble and return it in tidy text format after doing the following.
+
+-   Add line and chapter numbers as variables before removing any lines.
+-   Unnest tokens at the word level.
+-   Remove any Project Gutenberg formatting so only the words remain.
+    -   Note: **The Jungle uses a *single right quote* "'" instead of an apostrophe "'" in formatting.**
+    -   They are different Unicode characters. Add the single right quote to the regex for `str_extract()`.
+    -   To create a single right quote on a mac, use `Shift+ Option + }` to get ’.
+    -   To create a single right quote on a windows keyboard use `ALT + 8217`. See [Right Single Quotation Mark](https://www.hotsymbol.com/symbol/right-single-quotation-mark).
+-   Remove any stop_words.
+-   Filter out any `NA`s.
+-   Remove any front matter (words before Chapter 1).
+
+Explain the following regex example for finding chapter numbers.
+
+-   `c_pattern <- regex("(^chapter [\\divxlc]|^_(?!Contents)(?!Note)[:alpha:]+-?[:alpha:]*_$)", ignore_case = TRUE)`
+
+
+
+```{r}
+#| label = "tidy_book"
+tidydocsr <- function(df) {
+  c_pattern <- regex("(^chapter [\\divxlc]|^_(?!Contents)(?!Note)[:alpha:]+-?[:alpha:]*_$)",
+    ignore_case = TRUE
+  )
+  
+  df |>
+    # add line and chapter numbers to dataset
+  
+    # convert all to lower case and put one line per word
+  
+    # take care of any special formatting characters around words
+    # Include an  apostrophe U+0027	'	and a right single quotation mark U+2019
+
+    # remove stop-words
+
+    # get rid of any NA's
+
+    # remove front matter
+
+}
+
+```
+
+3.  Use the function from step 2 to tidy each book.
+
+-   Then add `book` (the one word name) as a variable and save each tidy tibble to a new tibble.
+-   Show the number of rows in each book's tibble. There should be 41,606 rows for Fleece and 48,306 rows for Jungle.
+
+```{r}
+#| label = "tidy_books"
+
+```
+
+4.  Use a {dplyr} function to combine the two tibbles into a new tibble (not a join).
+
+-   Show the number of rows. It should be 89,912 rows.
+
+```{r}
+#| label = "combine_book"
+
+```
+
+
+
+5.  Measure the net sentiment using the bing lexicon for each block of **50** lines.
+
+-   Plot the sentiment for each book in an appropriate faceted plot - either line or column.
+-   Remove the legend.
+-   Save the plot to a variable and then show the plot.
+    -   It should look like one of the following
+-   Interpret the plots for each book and compare them.
+
+```{r}
+#| label = "plot_sentiment"
+
+#  plot the sentiment per book
+
+```
+
+
+
+6.  Measure the total for each nrc sentiment in each block of **500** lines and then,
+
+-   Filter out the "positive" and "negative" and save to a new variable. You should have 464 observations.
+-   Plot the count of the sentiments for each block in each book in an appropriate faceted plot with the books in two columns and the sentiments in 8 rows.
+-   Be sure to remove the legend.
+-   Show the plots, they should look like one of the following.
+-   Interpret the plots for each book and then compare them.
+-   Look at the data for Jungle and explain why the values drop off so suddenly at the end?
+
+```{r}
+#| label: graph-all-sentiments
+#| warning: false
+#| fig.height: 7
+
+
+```
+
+
+
+7.  Using bing, create a new data frame with the counts of the positive and negative sentiment words for each book.
+
+-   Looking across both books, show the "top 20" most frequent words in *a book* along with their book, sentiment, and count, in descending order by count.
+
+
+
+-   Show the positive words in the list of "top 20". There should be 4.
+
+
+
+8.  Plot the top ten positive and top ten negative sentiments just for each book, faceting by book and sentiment (total 20 words per book).
+
+-   Ensure each facet has the words in the proper order for that book.
+-   Identify any that may be inappropriate for the context of the book and should be excluded from the sentiment analysis.
+-   Show the plots. They should look like the following.
+
+```{r}
+#| label: bing-word-counts-plot
+
+```
+
+9.  Remove the inappropriate word(s) from the analysis.
+
+-   Re-plot the top 10 for each sentiment per book from step 8 (total 20 words per book).
+-   Interpret the plots
+
+```{r}
+
+```
+
+
+# Comparing Net Sentiment
+
+1.  Download two more *complete books* to add to the analysis
+
+    -   Mark Twain: "*Adventures of Huckleberry Finn*" (1884).
+    -   Harriet Beecher Stow: "*Uncle Tom's Cabin*" (1852).
+
+-   Use `gutenberg_ids` 76 and 203 to download the books into separate tibbles. Include the argument `meta_fields = c("title", "author")`.
+- `glimspe()` each book.
+
+```{r}
+#| label: "get_two_more_books"
+#| cache: true
+finnr <- gutenberg_download(76, meta_fields = c("title", "author"))
+cabinr <- gutenberg_download(203, meta_fields = c("title", "author"))
+glimpse(finnr)
+glimpse(cabinr)
+```
+
+-   Add the two books to the metadata table and save it. Show it.
+
+```{r}
+
+```
+
+2.  Use your function from part 1.2 to tidy the books but this time remove the front matter (up to first chapter) before running the function.
+    -   Look at the downloaded data to see where chapter one begins (not in the table of contents) and remove all the earlier rows.
+
+-   Add `book` (the one word name) as a variable and save each tidy tibble to a new tibble.
+-   Show the number of rows for each book. There should be 34,335 rows for Huckleberry Finn and 66,347 for Uncle Tom's Cabin.
+
+```{r}
+#| label = tidy_new_books
+
+```
+
+3.  Add the books to the previous tidy books tibble with The Jungle and Sliver Fleece.
+
+-   Show the number of rows. There should be 190,594 rows.
+
+```{r}
+#| label: tidy-four-books
+
+```
+
+4.  Calculate the overall net sentiment for the all books using bing (positive - negative) and AFINN (sum()) and save the results for each lexicon as a tibble. Show the results. The tibble for each lexicon should have four rows.
+
+```{r}
+bing_sent <- get_sentiments("bing")
+afinn_sent <- get_sentiments("afinn")
+
+
+```
+
+5.  Join the two tibbles and generate a single column plot that compares the net sentiment for each book and interpret the plot based on how the different lexicons weight sentiment.
+
+-   It should look similar to the following:
+
+```{r}
+#| label: lst-net-sentiment-join-plot
+
+```
+
+
+# Analyzing Sentiment by Blocks and Historical Lexicons
+
+The previous analysis uses modern lexicons on texts from over 100 years ago. It also uses one block size. 
+
+In this question you will compare results using modern lexicons to results using lexicons developed specifically for earlier decades and assess the trade off of sentiment analysis on more, smaller blocks of text versus fewer, larger blocks of text.
+
+[SocialSent](https://nlp.stanford.edu/projects/socialsent/) is "a collection of code and datasets for performing domain-specific sentiment analysis to address a critical gap in sentiment analysis: how do we analyze the emotional content of historical texts when modern sentiment dictionaries may misinterpret period language?"
+
+The data directory includes a sub-directory with SocialSent .TSV files with the top-5000 non-stop words in each decade from 1850-2000 and a sentiment score based on an analysis of the decade's literature.
+
+The books you'll analyze were published between 1884-1906, making them ideal candidates for testing whether historical lexicons provide different insights than modern sentiment analysis tools.
+
+This question does not ask you to code, but provides you code written by someone else that you will need to analyze to understand what it does. 
+
+- This is a common occurrence in Data Science where you have to pick up responsibility for someone else's code and figure out what it does. The good news is the code works; the bad news is it has no documentation.
+
+1.  Using a relative path, source the R script file `sentiment_functions_random.R` from the R Directory.
+
+```{r}
+#| label: lst-source-functions
+#| message: false
+
+```
+
+2.  The code block and functions in `sentiment_functions_random.R` are listed in random order so the code will not run properly if executed from top to bottom. 
+
+*Without using an LLM*, review the code and fill out @tbl-fn-sequence to document the architecture of the code i.e., a feasible sequence of the code block and functions so every function will operate correctly given the appropriate arguments. There are multiple correct sequences.
+
+-   The `Seq \#` column is the sequence number for the function so that, if run from 0 to 12, all functions will work properly.
+-   Use the function number from the R file to fill out the `R \# ` column. Put the function name under the `Function/Block` column, For `Type `, enter "Wrapper", "Main" or "Helper". Finally enter a one sentence description of what the function does under `Purpose`. There only two "Wrapper" functions - one for data and one for plots.
+    - A "Main" function is one a user might call to produce a useful result. A helper function is one that you might not expect a user to call as it only supports "Main" functions. Here, a "Wrapper" function calls multiple "Main" functions as a convenience to the user to get multiple results at once.
+- Recommend editing the table in the Visual editor in RStudio.
+
+- Hints:
+  - Which functions do you think a user would call directly?
+  - Which functions seem to support other functions?
+  - Look at function names - what patterns do you notice?
+
+<div style="font-size: 0.7em">
+
+| Seq \# | R \# | Function / Block | Type | Purpose |
+|------|-----|--------|----|---------------------|
+| 0     |     0    |   Library loading + constants + themes | Helper | Set up plotting style, color palette, and reusable ggplot2 options. |
+| 1      |         |                  |      |         |
+| 2      |         |                  |      |         |
+| 3      |         |                  |      |         |
+| 4      |         |                  |      |         |
+| 5 | 10 | `calculate_sentiment_resolution()` | Main | Apply `calculate_sentiment_scores()` across books and lexicons, computing block-based sentiment and normalizing progress. 
+| 6      |         |                  |      |         |
+| 7      |         |                  |      |         |
+| 8 | 2 | `plot_resolution_comparison()` | Main | Compare resolutions (facet by resolution × book). |
+| 9      |         |                  |      |         |
+| 10     |         |                  |      |         |
+| 11     |         |                  |      |         |
+| 12 | 4 | `create_all_sentiment_plots()` | Wrapper| Master function — runs all the plotting functions above and returns them in a list. |
+
+: Sequence of Functions {#tbl-fn-sequence}
+
+</div>
+
+
+
+3. Review the functions listed in @tbl-fn-arguments and complete the columns in the table.
+
+- Hints:
+  - Step 1: Identify required vs optional arguments (look for defaults)
+  - Step 2: Find validation code (if (!lexicon %in% valid_lexicons))
+  - Step 3: Trace how each argument changes the function's behavior
+
+<div style="font-size: 0.7em">
+
+| Function | Required Args | Optional Args | Allowed Values | Effect on Output |
+|----------|------|------|-------|----------------------|
+| `get_lexicon_data()` | `lexicon` | `book_decade`, `historical_path` | lexicon: "bing", "afinn", "nrc", "loughran", "historical" | Returns different sentiment dictionaries; historical requires decade specification |
+| `load_socialsent_lexicon()` |  |  |  |  |
+| `calculate_sentiment_scores()` |  |  |  |  |
+| `calculate_sentiment_resolution()` |  |  |  |  |
+| `calculate_multiple_lexicons()` |  |  |  |  |
+| `create_all_sentiment_plots()` | `sentiment_data` | None | sentiment_data: output from calculate_multiple_lexicons() | Returns list of 5 plots; prints all plots immediately |
+
+: Function arguments {#tbl-fn-arguments}
+
+</div>
+
+
+4.a Use the wrapper function for the data to analyze the four books at once with block sizes of 25, 100 and 500 and the Bing, AFINN and historical lexicons.
+
+- Save and `glimpse()` the results. They should look similar to the following.
+
+```{r}
+
+```
+
+4.b. Extra Credit. Use the `book_metadata` tibble to update the `book` column in the new tibble to have the actual title of the book and save the tibble.
+
+```{r}
+
+```
+
+5. Use the Wrapper function for the plots to generate 5 plots.
+
+```{r}
+#| message: false
+
+```
+
+**You may use one or more LLM to help you interpret the plots and answer the following questions.**
+
+- Cite the LLM and then use its response in shaping your own thoughts.
+- As you develop your prompt, be sure to provide enough context in the prompt so the LLM can provide an answer tailored to this analysis. That may include adding the code and the book titles as part of the prompt as well as the plots.
+
+5.1. Provide a one-sentence statement about the question each plot is designed to answer.
+
+- Lexicon Comparison Across Resolutions: 
+
+- Resolution Comparison Across Lexicons: 
+
+- All Combinations by Plot:
+
+- Heatmap: Quartile Based Sentiment Categories:
+
+- Modern Lexicons vs. Historical SocialSent
+
+
+5.2 Design Choices: **Pick 1** (2-4 sentences)
+
+- Why do you think the heatmap uses quartiles instead of raw sentiment scores or averages? What does this choice reveal or hide?
+
+- The viridis palette was chosen over red-blue diverging colors. What analytical assumptions does this make about sentiment data?
+
+
+5.3 Content: **Pick 1** (2-4 sentences)
+
+- Compare the sentiment arcs of 'The Jungle' vs 'Adventures of Huckleberry Finn'. How do their different genres/themes show up in the sentiment analysis?
+
+- The historical lexicon shows dramatically different patterns. Is this a 'bug' or a 'feature' for analyzing 19th-century texts? Defend your position.
+
+
+
+
+5.4 Context:  **Pick 1** (2-4 sentences)
+
+- Research the publication decades of these books. Do the sentiment patterns align with the social/political climate of their times?
+
+- The difference plots show where modern and historical lexicons disagree most. What does this tell you about language evolution? How would this affect your analysis strategy?
+
+
+
+6. Summary Interpretation
+
+- Without using an LLM, write your own interpretation of the set of plots for these four books in a few sentences. 
+
+  - Start with your final conclusion. 
+  - Identify the plots which offered the best evidence for your conclusion and why.
+  
+
+  
+7. Implications and Recommendations for Responsible Data Science - You may use an LLM to answer this question.
+
+Reflect on the implications about the choice of lexicon for sentiment analysis across a variety of topic domains and how it relates to the question being asked. Include at least three examples where the choice of lexicon may have a significant effect on sentiment analysis. Provide recommendations for conducting future sentiment analysis from the perspective of a responsible data scientist. This response should be between 250-400 words.
+
+`
+
+
+
+
+
